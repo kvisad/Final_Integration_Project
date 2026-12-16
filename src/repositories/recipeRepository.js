@@ -1,12 +1,20 @@
-import { readFile } from "fs/promises";
-import { validateDishTitle } from "../validators/dishValidator.js"
+import {readFile} from "fs/promises";
+import {validateDishTitle} from "../validators/dishValidator.js"
 
 export async function getIngredients(dishTitle) {
     validateDishTitle(dishTitle);
 
-    // Возвращает текст файла как string
-    const content = await readFile("../../database/recipes.json", "utf-8");
+    const content = await readFile(new URL("../../database/recipes.json", import.meta.url),
+        "utf-8");
 
-    // TODO: Преобразовать текст в объект и найти список ингредиентов для
-    // заданного блюда. Есть ли такого блюда нет, то вывести пустой список ингредиентов
+    const { recipes } = JSON.parse(content)
+    const foundRecipe = recipes.find(item => item['title'] === dishTitle);
+
+    return foundRecipe ? foundRecipe?.products : [];
+}
+
+if (import.meta.main) {
+    getIngredients("борщ")
+        .then(console.log)
+        .catch(console.error);
 }
