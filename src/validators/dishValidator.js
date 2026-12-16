@@ -1,4 +1,9 @@
 export function validateDishTitle(dishTitle) {
-    // TODO: написать валидацию названия блюда
-    // Если есть ошибки в запросе, то нужно выбрасывать Error
+    if (typeof dishTitle !== "string") {
+        throw new Error("Название блюда должно быть строкой");
+    }
+
+    if (dishTitle.trim() === "") {
+        throw new Error("Название блюда не может быть пустым");
+    }
 }
