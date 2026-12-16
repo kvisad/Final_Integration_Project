@@ -1,0 +1,19 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "German",
+      "role": "USER"
+    },
+    {
+      "id": 2,
+      "name": "NeOleg",
+      "role": "ADMIN"
+    },
+    {
+      "id": 3,
+      "name": "Fabian",
+      "role": "UNKNOWN"
+    }
+  ]
+}
