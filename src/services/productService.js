@@ -1,7 +1,9 @@
 import axios from "axios";
 
 export async function getProducts() {
-    // TODO: Получить список доступных продуктов в магазине по ссылке
-    // https://js-course-app-o5ewu.ondigitalocean.app/products
-    // и вернуть этот массив продуктов
+    const response = await axios.get("https://js-course-app-o5ewu.ondigitalocean.app/products");
+    const products = response.data
+    return products;
 }
+
+getProducts();

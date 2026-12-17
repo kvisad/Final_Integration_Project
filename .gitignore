@@ -24,3 +24,6 @@ coverage/
 
 # Локальный кеш npm
 .npm/
+
+package-lock.json
+package.json
