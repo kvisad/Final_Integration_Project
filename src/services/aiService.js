@@ -18,22 +18,23 @@ export async function askAi(prompt) {
     });
     return response.text;
 }
-function getPromt(request){
+function getPrompt(request){
    const promt1 = createPrompt()
    const promt2 = getBasePromptByRole()
    const result = promt2 + promt1
    return result + request
 }
 
-async function main() {
-    const prompt = getPromt("");
+async function main(request) {
+    const prompt = getPrompt("");
     console.log(await askAi(prompt));
 }
 
-main();
 
 if (import.meta.main) {
-    askAi("борщ")
+    const prompt = getPrompt("борщ");
+
+    askAi(prompt)
         .then(console.log)
         .catch(console.error);
 }

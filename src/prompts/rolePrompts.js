@@ -1,4 +1,4 @@
-export function getBasePropmtByRole(user) {
+export function getBasePromptByRole(user) {
     if (user.role === "USER") {
         return `Ты помощник покупателя продуктового магазина.
         Определи, какие ингредиенты для приготовления блюда
