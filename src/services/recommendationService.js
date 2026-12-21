@@ -7,29 +7,29 @@ import {getUserById} from "../repositories/userRepository.js"
 import {askAi} from "./aiService.js"
 
 
-// TODO: написать обработку ошибок
-export async function processUserRequest(userRequest) {
+async function buildRecommendation(userRequest, progress) {
     try {
         validateUserRequest(userRequest);
+        progress("Запрос проверен");
     } catch (error) {
         throw new Error(
-            error.message || 'Некорректные данные запроса',
-            400,
-            'VALIDATION_ERROR'
+            error.message || 'Некорректные данные запроса'
         );
     }
 
+    progress("Загрузка пользователя");
     const user = await getUserById(userRequest.userId);
 
     if (!user) {
         throw new Error(
-            `Пользователь с ID ${userRequest.userId} не найден`,
-            404,
-            'USER_NOT_FOUND'
+            `Пользователь с ID ${userRequest.userId} не найден`
         );
     }
 
+    progress("Пользователь загружен", {userId: user.id, role: user.role});
+
     let ingredients, products;
+    progress("Загрузка рецепта и ассортимента");
 
     try {
         [ingredients, products] = await Promise.all([
@@ -37,39 +37,65 @@ export async function processUserRequest(userRequest) {
             getProducts()
         ]);
     } catch (error) {
-        console.error('[DataFetchError]:', error);
         throw new Error(
-            'Не удалось загрузить ингредиенты или список продуктов',
-            502,
-            'DATA_FETCH_FAILED'
+            'Не удалось загрузить ингредиенты или список продуктов'
         );
     }
+
+    progress("Рецепт и ассортимент загружены", {
+        ingredientsCount: ingredients?.length ?? 0,
+        productsCount: products.length
+    });
 
     if (!ingredients || ingredients.length === 0) {
         throw new Error(
-            `Ингредиенты для блюда "${userRequest.dish}" не найдены`,
-            404,
-            'INGREDIENTS_NOT_FOUND'
+            `Ингредиенты для блюда "${userRequest.dish}" не найдены`
         );
     }
 
+    progress("Формирование промпта");
     const basePrompt = getBasePromptByRole(user);
     const prompt = createPrompt(basePrompt, userRequest.dish, ingredients, products);
 
+    progress("Промпт сформирован");
+
     try {
+        progress("Отправка запроса к Gemini");
         const aiResponse = await askAi(prompt);
 
         if (!aiResponse) {
             throw new Error('Пустой ответ от AI');
         }
 
+        progress("Ответ Gemini получен");
         return aiResponse;
     } catch (error) {
-        console.error('[AIServiceError]:', error);
         throw new Error(
             'Сервис генерации временно недоступен, попробуйте позже',
-            503,
-            'AI_SERVICE_UNAVAILABLE'
+            { cause: error }
         );
+    }
+}
+
+export async function processUserRequest(userRequest) {
+    const startedAt = Date.now();
+    let stage = "Получен запрос";
+    const progress = (message, details = {}) => {
+        stage = message;
+        console.info(`[Recommendation] ${message}`, details);
+    };
+
+    progress(stage);
+    try {
+        const recommendation = await buildRecommendation(userRequest, progress);
+        progress("Обработка завершена", {durationMs: Date.now() - startedAt});
+        return recommendation;
+    } catch (error) {
+        console.error("[Recommendation] Ошибка обработки", {
+            stage,
+            message: error.message,
+            durationMs: Date.now() - startedAt
+        });
+        throw error;
     }
 }

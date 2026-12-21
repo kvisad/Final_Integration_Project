@@ -9,8 +9,10 @@ async function main() {
         dish: dishTitle
     }
 
-    // TODO: добавить обработку ошибок
     console.log(await processUserRequest(userRequest));
 }
 
-main();
+main().catch(() => {
+    // Подробности ошибки уже записаны сервисом рекомендаций.
+    process.exitCode = 1;
+});
